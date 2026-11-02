@@ -14,6 +14,11 @@ const adapter = () => adapterPromise ??= import(adapterURL.href).then(module => 
 });
 let upstreamPromise;
 const upstream = () => upstreamPromise ??= readFile(upstreamURL, 'utf8');
+async function upstreamTabWhitelist() {
+  const match = (await upstream()).match(/const\s+TAB_CUT_WHITELIST\s*=\s*"([0-9;]+)"\s*;/);
+  assert.ok(match, 'upstream whitelist declaration changed: manual review required');
+  return match[1];
+}
 const join = (...parts) => Buffer.concat(parts.map(part => Buffer.from(part)));
 const utf8 = value => Buffer.from(value, 'utf8');
 const ab = bytes => Uint8Array.from(bytes).buffer;
@@ -53,7 +58,7 @@ async function qx({ url, phase = 'response', body }) {
   const context = {
     $request: { url, ...(phase === 'request' ? { bodyBytes: ab(body) } : {}) },
     $done(result) { output.push(result); },
-    console: { log() {} },
+    console: { log() {} }, Date,
   };
   if (phase === 'response') context.$response = typeof body === 'string' ? { body } : { bodyBytes: ab(body) };
   vm.runInNewContext(source, context, { filename: fileURLToPath(upstreamURL), timeout: 2000 });
@@ -166,6 +171,18 @@ test('request rewrites blocked TRPC function with exact QX bytes', async () => {
   assert.equal(bytes(result.body).length, requestFixture().length);
 });
 
+test('bottom navigation request refreshes data_identifier without changing frame length', async () => {
+  const oldNow = Date.now; Date.now = () => 1700000000123;
+  try {
+    const input=frame(join(string(1,'page_id'),string(2,'bottom'),string(3,'data_identifier=1234567890123')),string(7,'/foo/getNaviPage'));
+    const {result}=await parity({url:trpcURL,phase:'request',body:input});
+    const out=bytes(result.body);
+    assert.equal(out.length,input.length);
+    assert.ok(out.includes(utf8('data_identifier=1700000000123')));
+    assert.ok(!out.includes(utf8('data_identifier=1234567890123')));
+  } finally { Date.now=oldNow; }
+});
+
 test('response removes protobuf ad element and updates TRPC total length', async () => {
   const { result } = await parity({ url: trpcURL, body: adResponseFixture() });
   const output = bytes(result.body);
@@ -192,7 +209,7 @@ test('Headers input is copied without content-length and retains content-encodin
 
 test('tab protobuf removes only targeted tabs and reindexes survivors', async () => {
   const tab = (title, key, index) => field(1, join(scalar(2, index), string(3, title), field(22, string(1, key))));
-  const original = join(tab('首页', 'home', 4), tab('短剧', 'drama', 5), tab('精选', 'selected', 6), tab('商城', 'goods_entrance', 7));
+  const original = join(tab('首页', 'home', 4), tab('短剧', 'drama', 5), tab('精选', 'selected', 6), tab('商城', 'goods_entrance', 7), tab('会员专区', 'vip_entrance', 8));
   const input = frame(field(9, any('GetTabListRsp', original)));
   const { result } = await parity({ url: trpcURL, body: input });
   const expected = join(field(1, join(string(3, '首页'), field(22, string(1, 'home')))), tab('精选', 'selected', 1));
@@ -206,7 +223,7 @@ test('teenager popup protobuf strips field 1 without disturbing its control mark
 });
 
 for (const [key, config, expected] of [
-  ['simple_mode_config', { enable: 0, untouched: 9 }, { enable: 1, untouched: 9, feature_config: { enable: 1, tab_bar_cut_enable: 1, tab_bar_cut_whitelist: '0;2;4' } }],
+  ['simple_mode_config', { enable: 0, untouched: 9 }, { enable: 1, untouched: 9, feature_config: { enable: 1, tab_bar_cut_enable: 1, tab_bar_cut_whitelist: await upstreamTabWhitelist() } }],
   ['ios_nx_netframework_compatible', { quic: { enabled: true, allPbReqEnabled: true, allJceReqEnabled: true }, keep: 4 }, { quic: { enabled: false, allPbReqEnabled: false, allJceReqEnabled: false }, keep: 4 }],
   ['ios_nx_netframework_compatible_bbtf', { quic: { enabled: true } }, { quic: { enabled: false, allPbReqEnabled: false, allJceReqEnabled: false } }],
   ['network_resolve_config', { enablePreResolve: true, keep: 'yes' }, { enablePreResolve: false, keep: 'yes', enableNac: false, enableHdns: false }],
@@ -226,7 +243,7 @@ test('AB gzip preserves compression and upstream simple-mode insertion behavior'
 });
 
 test('AB already-patched config is pass-through', async () => {
-  const config = { enable: 1, feature_config: { enable: 1, tab_bar_cut_enable: 1, tab_bar_cut_whitelist: '0;2;4' } };
+  const config = { enable: 1, feature_config: { enable: 1, tab_bar_cut_enable: 1, tab_bar_cut_whitelist: await upstreamTabWhitelist() } };
   await parity({ url: abURL, body: abFixture(abEntry('simple_mode_config', config)) }, { modified: false });
 });
 

@@ -1,15 +1,15 @@
 {
   "repository": "https://github.com/ZenmoFeiShi/Qx",
   "author": "TG@ZenMoFiShi",
-  "revision": "3e442e78e95be2c71153e55560a977ea42495f27",
+  "revision": "0569e497ba42b342d8d52e87f096dbdac91bf803",
   "files": {
     "TxvideoAD.snippet": {
-      "url": "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/3e442e78e95be2c71153e55560a977ea42495f27/TxvideoAD.snippet",
-      "sha256": "39ba1d951e0545689d28c015c33bb4a92a8ca18e155ebae93fcfd4002708fa0f"
+      "url": "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/0569e497ba42b342d8d52e87f096dbdac91bf803/TxvideoAD.snippet",
+      "sha256": "89571a5025e792fa24d3f7a46165c42da4d5a7e5690c24059049655456652fde"
     },
     "Txvideoad.js": {
-      "url": "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/3e442e78e95be2c71153e55560a977ea42495f27/Txvideoad.js",
-      "sha256": "2c56bc7622a28cfc97ea4790536417e405fde95e757a4f4caf65ff894550e2e9"
+      "url": "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/0569e497ba42b342d8d52e87f096dbdac91bf803/Txvideoad.js",
+      "sha256": "ca96b90cb1cefaa26af178d15a3a2e3f0f8cc03393b06934ef99fc156e825f10"
     }
   }
 }
