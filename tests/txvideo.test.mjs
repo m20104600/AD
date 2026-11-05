@@ -209,10 +209,18 @@ test('Headers input is copied without content-length and retains content-encodin
 
 test('tab protobuf removes only targeted tabs and reindexes survivors', async () => {
   const tab = (title, key, index) => field(1, join(scalar(2, index), string(3, title), field(22, string(1, key))));
-  const original = join(tab('首页', 'home', 4), tab('短剧', 'drama', 5), tab('精选', 'selected', 6), tab('商城', 'goods_entrance', 7), tab('会员专区', 'vip_entrance', 8));
+  const candidates=[['首页','home'],['短剧','smallvideo_entrance'],['精选','selected'],['商城','goods_entrance'],['会员专区','vip_entrance']];
+  const original=join(...candidates.map(([title,key],i)=>tab(title,key,i+4)));
   const input = frame(field(9, any('GetTabListRsp', original)));
   const { result } = await parity({ url: trpcURL, body: input });
-  const expected = join(field(1, join(string(3, '首页'), field(22, string(1, 'home')))), tab('精选', 'selected', 1));
+  const text=await upstream();
+  const keys=text.match(/const\s+TAB_DROP_KEYS\s*=\s*(\[[^\]]*\])\s*;/);
+  const titles=text.match(/const\s+TAB_DROP_TITLES\s*=\s*(\[[^\]]*\])\s*;/);
+  assert.ok(keys && titles, 'upstream tab rules changed: manual review required');
+  const dropKeys=JSON.parse(keys[1]),dropTitles=JSON.parse(titles[1]);
+  const survivors=candidates.filter(([title,key])=>!dropKeys.includes(key)&&!dropTitles.includes(title));
+  assert.ok(survivors.length>0 && survivors.length<candidates.length);
+  const expected=join(...survivors.map(([title,key],i)=>i===0?field(1,join(string(3,title),field(22,string(1,key)))):tab(title,key,i)));
   assert.deepEqual(bytes(result.body), frame(field(9, any('GetTabListRsp', expected))));
 });
 
@@ -245,6 +253,13 @@ test('AB gzip preserves compression and upstream simple-mode insertion behavior'
 test('AB already-patched config is pass-through', async () => {
   const config = { enable: 1, feature_config: { enable: 1, tab_bar_cut_enable: 1, tab_bar_cut_whitelist: await upstreamTabWhitelist() } };
   await parity({ url: abURL, body: abFixture(abEntry('simple_mode_config', config)) }, { modified: false });
+});
+
+test('JCE splash ads 129279 match QX and preserve unrelated fields', async () => {
+  const payload=join(jString(1,'ad_splash'),jHead(2,9),jInt(0,1),jString(0,'ad item'),jString(6,'keep'));
+  const {result}=await parity({url:'https://iacc.qq.com/',body:jceEnvelope(129279,payload)});
+  const output=bytes(result.body);const plain=gunzipSync(output.subarray(64,output.length-1));
+  assert.ok(plain.includes(utf8('keep')));assert.ok(!plain.includes(utf8('ad item')));
 });
 
 for (const [name, command, body] of [
