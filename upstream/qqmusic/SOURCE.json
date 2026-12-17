@@ -1,0 +1,15 @@
+{
+  "author": "TG@ZenMoFiShi",
+  "files": {
+    "qqmusic.js": {
+      "sha256": "7ee10e9c0177c556f1f26709c8d1d355d260346873ec397a9f598cb610479cc5",
+      "url": "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/8fd2bab4bd9bf2e05d5bd3af654dc0a0cacf9770/qqmusic.js"
+    },
+    "qqmusic.snippet": {
+      "sha256": "b915841fd7e98bdbed6e8c27a43bfeaae7fb911e4dd29520553f24d0a61df085",
+      "url": "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/8fd2bab4bd9bf2e05d5bd3af654dc0a0cacf9770/docs/qx/qqmusic.snippet"
+    }
+  },
+  "repository": "https://github.com/ZenmoFeiShi/Qx",
+  "revision": "8fd2bab4bd9bf2e05d5bd3af654dc0a0cacf9770"
+}
