@@ -1,0 +1,48 @@
+# Original QX rules: ZenmoFeiShi/Qx/docs/qx/qqmusic.snippet (TG@ZenMoFiShi)
+# Egern conversion: m20104600. Pinned source: ../upstream/qqmusic/SOURCE.json
+name: QQ音乐金币任务
+description: '自动金币签到、全部金币任务、自动获取并刷新 ck；进入 QQ 音乐金币签到页自动保存登录凭证。tmead.y.qq.com 已内置直连。来源：ZenmoFeiShi/Qx。'
+author: 'TG@ZenMoFiShi（原作） / m20104600（Egern 适配）'
+homepage: 'https://github.com/m20104600/AD'
+icon: 'music.note'
+
+rules:
+  - domain:
+      match: tmead.y.qq.com
+      policy: DIRECT
+
+mitm:
+  hostnames:
+    - u6.y.qq.com
+    - tmead.y.qq.com
+
+scriptings:
+  - http_request:
+      name: QQ音乐·自动获取 ck
+      match: '^https:\/\/u6\.y\.qq\.com\/cgi-bin\/musics\.fcg\?.*_webcgikey=(?:GetSignInSummary|TaskActDataReport).*'
+      script_url: 'https://raw.githubusercontent.com/m20104600/AD/main/scripts/qqmusic.egern.js'
+      body_required: true
+      binary_body: false
+      max_size: 4194304
+      timeout: 15
+      update_interval: 3600
+  - http_request:
+      name: QQ音乐·广告模板获取
+      match: '^https:\/\/tmead\.y\.qq\.com\/maproxy\/getInfo'
+      script_url: 'https://raw.githubusercontent.com/m20104600/AD/main/scripts/qqmusic.egern.js'
+      body_required: true
+      binary_body: false
+      max_size: 4194304
+      timeout: 15
+      update_interval: 3600
+  - schedule:
+      name: QQ音乐全部任务
+      cron: '*/5 * * * *'
+      script_url: 'https://raw.githubusercontent.com/m20104600/AD/main/scripts/qqmusic.egern.js'
+      timeout: 300
+      update_interval: 3600
+  - generic:
+      name: QQ音乐·立即运行全部任务
+      script_url: 'https://raw.githubusercontent.com/m20104600/AD/main/scripts/qqmusic.egern.js'
+      timeout: 300
+      update_interval: 3600
