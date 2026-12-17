@@ -1,0 +1,121 @@
+/*
+ * QQ音乐金币任务 · Egern adapter
+ * Original: ZenmoFeiShi/Qx, qqmusic.js (TG@ZenMoFiShi)
+ * Source revision and checksums: ../upstream/qqmusic/SOURCE.json
+ * Adapter/build/test maintenance: m20104600
+ * Upstream logic is embedded unchanged; the QX globals it uses
+ * ($request/$prefs/$task/$notify/$done) are local shims over the
+ * Egern ctx API. No remote code evaluation.
+ */
+
+function plainHeaders(headers) {
+  const out = {};
+  const assign = (key, value) => {
+    if (value == null || typeof value === 'function') return;
+    out[key] = Array.isArray(value)
+      ? value.join(String(key).toLowerCase() === 'cookie' ? '; ' : ', ')
+      : String(value);
+  };
+  if (headers && typeof headers.forEach === 'function') {
+    headers.forEach((value, key) => {
+      const all = typeof headers.getAll === 'function' ? headers.getAll(key) : null;
+      assign(key, all && all.length > 1 ? all : value);
+    });
+  } else if (headers) {
+    for (const key of Object.keys(headers)) assign(key, headers[key]);
+  }
+  return out;
+}
+
+export default async function (ctx) {
+  if (!ctx || !ctx.storage || !ctx.http) return;
+  const isRequest = !!(ctx.request && typeof ctx.request.url === 'string');
+  // Lexical QX compatibility boundary. These are local variables, not global APIs.
+  let $request;
+  if (isRequest) {
+    const url = ctx.request.url;
+    const captureRoute =
+      /^https:\/\/u6\.y\.qq\.com\/cgi-bin\/musics\.fcg\?.*_webcgikey=(?:GetSignInSummary|TaskActDataReport).*/.test(url) ||
+      /^https:\/\/tmead\.y\.qq\.com\/maproxy\/getInfo/.test(url);
+    if (!captureRoute) return;
+    let body = '';
+    try {
+      if (typeof ctx.request.text === 'function') body = await ctx.request.text();
+    } catch (error) {
+      body = '';
+    }
+    $request = {
+      url,
+      method: ctx.request.method || 'POST',
+      headers: plainHeaders(ctx.request.headers),
+      body: body || ''
+    };
+  }
+  const $prefs = {
+    valueForKey: (key) => ctx.storage.get(key),
+    // QX argument order is (value, key).
+    setValueForKey: (value, key) => {
+      ctx.storage.set(key, String(value));
+      return true;
+    },
+    removeValueForKey: (key) => {
+      ctx.storage.delete(key);
+      return true;
+    }
+  };
+  const $notify = (title, subtitle, body) => {
+    try {
+      const text = [title, subtitle, body].map((x) => String(x || '')).join('\n');
+      // The schedule runs every 5 minutes; do not repeat the identical
+      // notice (e.g. "尚未获取凭证") on every run. Manual runs always notify.
+      if (ctx.cron) {
+        const key = 'qqmusic_egern_notify_dedupe';
+        let last = null;
+        try { last = JSON.parse(ctx.storage.get(key) || 'null'); } catch (error) { last = null; }
+        if (last && last.text === text && Date.now() - Number(last.at || 0) < 3 * 3600000) return;
+        ctx.storage.set(key, JSON.stringify({ text, at: Date.now() }));
+      }
+      ctx.notify({
+        title: String(title || 'QQ音乐'),
+        subtitle: subtitle ? String(subtitle) : undefined,
+        body: body ? String(body) : undefined
+      });
+    } catch (error) {}
+  };
+  const $task = {
+    fetch: async (options) => {
+      const method = String((options && options.method) || 'GET').toLowerCase();
+      const fn = typeof ctx.http[method] === 'function' ? ctx.http[method] : ctx.http.post;
+      const url = options.url;
+      const opts = {
+        headers: options.headers || {},
+        body: options.body,
+        timeout: 20000,
+        redirect: 'follow',
+        // Only the explicit Cookie header from upstream; never let the
+        // client attach its own stored cookies on top of it.
+        credentials: 'omit'
+      };
+      // Upstream requires tmead.y.qq.com to go direct; the module also
+      // carries a DIRECT rule for the app's own traffic.
+      if (/^https:\/\/tmead\.y\.qq\.com\//.test(url)) opts.policy = 'DIRECT';
+      const response = await fn.call(ctx.http, url, opts);
+      const body = response && typeof response.text === 'function' ? await response.text() : '';
+      return {
+        statusCode: response ? (response.status != null ? response.status : response.statusCode) : 0,
+        headers: plainHeaders(response && response.headers),
+        body: body || ''
+      };
+    }
+  };
+  let resolveDone;
+  const donePromise = new Promise((resolve) => { resolveDone = resolve; });
+  const $done = (patch) => { resolveDone(patch); };
+
+/*__UPSTREAM__*/
+
+  await donePromise;
+  // Capture only observes the request; pass it through unchanged.
+  // Schedule/generic runs need no return value.
+  return;
+}
