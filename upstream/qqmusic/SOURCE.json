@@ -1,15 +1,15 @@
 {
-  "author": "TG@ZenMoFiShi",
-  "files": {
-    "qqmusic.js": {
-      "sha256": "7ee10e9c0177c556f1f26709c8d1d355d260346873ec397a9f598cb610479cc5",
-      "url": "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/8fd2bab4bd9bf2e05d5bd3af654dc0a0cacf9770/qqmusic.js"
-    },
-    "qqmusic.snippet": {
-      "sha256": "b915841fd7e98bdbed6e8c27a43bfeaae7fb911e4dd29520553f24d0a61df085",
-      "url": "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/8fd2bab4bd9bf2e05d5bd3af654dc0a0cacf9770/docs/qx/qqmusic.snippet"
-    }
-  },
   "repository": "https://github.com/ZenmoFeiShi/Qx",
-  "revision": "8fd2bab4bd9bf2e05d5bd3af654dc0a0cacf9770"
+  "author": "TG@ZenMoFiShi",
+  "revision": "26868d433ca284f697e0733eed7fe7ec326a6eb9",
+  "files": {
+    "qqmusic.snippet": {
+      "url": "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/26868d433ca284f697e0733eed7fe7ec326a6eb9/docs/qx/qqmusic.snippet",
+      "sha256": "bfc8c40748a460eec236cf7fba77103abd6f742fc99b875929a707f4fd5e07f4"
+    },
+    "qqmusic.js": {
+      "url": "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/26868d433ca284f697e0733eed7fe7ec326a6eb9/qqmusic.js",
+      "sha256": "b6cac6596803f32ff2581680bc4829331d4329eb9165a0e9e7a47d0954661357"
+    }
+  }
 }
