@@ -64,7 +64,7 @@ assert 'ZenmoFeiShi/Qx' in (ROOT / 'README.md').read_text()
 qq_module = yaml.safe_load((ROOT / 'modules/qqmusic.egern.yaml').read_text())
 qq_source = (ROOT / 'upstream/qqmusic/qqmusic.snippet').read_text()
 assert all(qq_module.get(k) for k in ('name', 'description', 'author', 'homepage'))
-assert qq_module['rules'] == [{'domain': {'match': 'tmead.y.qq.com', 'policy': 'DIRECT'}}]
+assert 'rules' not in qq_module  # v2 dropped the tmead ad-template traffic
 qq_hosts = re.search(r'^hostname = (.+)$', qq_source, re.M).group(1).split(', ')
 assert qq_module['mitm']['hostnames'] == qq_hosts
 qq_source_routes = re.findall(r'^(\S+) url script-(request|response)-body \S+$', qq_source, re.M)
@@ -90,11 +90,10 @@ for entry in qq_module['scriptings']:
         # Upstream task_local runs at 0,5,...,55 minutes.
         assert body['cron'] == '*/5 * * * *'
 assert qq_actual_routes == qq_source_routes, (qq_actual_routes, qq_source_routes)
-assert qq_kinds == ['http_request', 'http_request', 'schedule', 'generic']
+assert qq_kinds == ['http_request', 'schedule', 'generic']
 for sample in (
     'https://u6.y.qq.com/cgi-bin/musics.fcg?_webcgikey=GetSignInSummary&_=1',
-    'https://u6.y.qq.com/cgi-bin/musics.fcg?_webcgikey=TaskActDataReport&_=1',
-    'https://tmead.y.qq.com/maproxy/getInfo',
+    'https://u6.y.qq.com/cgi-bin/musics.fcg?x=1&_webcgikey=GetSignInSummary_GetSignInTaskList&_=1',
 ):
     assert any(re.search(regex, sample) for regex, _ in qq_actual_routes), sample
 qq_meta = json.loads((ROOT / 'upstream/qqmusic/SOURCE.json').read_text())
@@ -105,11 +104,10 @@ qq_output = (ROOT / 'scripts/qqmusic.egern.js').read_text()
 qq_expected = (ROOT / 'tools/qqmusic-wrapper.js.txt').read_text().replace(
     '/*__UPSTREAM__*/', '// BEGIN UNCHANGED UPSTREAM\n' + qq_original + '\n// END UNCHANGED UPSTREAM')
 assert qq_output == qq_expected
-assert "opts.policy = 'DIRECT'" in qq_output
 readme = (ROOT / 'README.md').read_text()
 assert 'modules/qqmusic.egern.yaml' in readme
-assert 'tmead.y.qq.com' in readme
+assert '自动同步' in readme
 
 print('PASS: txvideo (2 reject rules, 4 MITM hosts, 5 routes) + qqmusic '
-      '(DIRECT rule, 2 MITM hosts, 2 capture routes, 5-minute schedule, generic run), '
+      '(1 MITM host, 1 capture route, 5-minute schedule, generic run), '
       'pinned checksums and reproducible builds')

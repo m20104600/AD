@@ -19,7 +19,7 @@ function makeCtx(overrides = {}) {
         return {
           status: 200,
           headers: { 'Content-Type': 'application/json' },
-          text: async () => JSON.stringify({ code: 0, req_0: { code: 0, data: { pointBalance: 123 } } })
+          text: async () => JSON.stringify({ code: 0, req_0: { code: 0, data: { retCode: 0, pointBalance: 123, TaskList: [{ ID: 't1', Type: 1, State: 3, PrizeList: [] }] } } })
         };
       }
     },
@@ -50,29 +50,20 @@ test('capture saves ck from the sign-in request and passes it through', async ()
   assert.equal(saved.authst, 'key-abc');
   assert.equal(saved.refresh_key, 'refresh-xyz');
   assert.equal(saved.act_id, 'Ztest');
+  assert.equal(saved.cookie, undefined);
 });
 
-test('capture saves the tmead ad template without cookie/host headers', async () => {
-  const headers = new Map([
-    ['cookie', 'uin=o12345; qm_keyst=key-abc'],
-    ['host', 'tmead.y.qq.com'],
-    ['x-custom', 'keep-me']
-  ]);
-  headers.forEach = Map.prototype.forEach.bind(headers);
+test('tmead request is no longer captured in v2 and passes through', async () => {
   const { ctx, store } = makeCtx({
     request: {
       url: 'https://tmead.y.qq.com/maproxy/getInfo',
       method: 'POST',
-      headers,
-      text: async () => JSON.stringify({ msg_ad_req_info: { ad_channel_id: 1 }, msg_phone_info: {} })
+      headers: { Cookie: 'uin=o12345; qm_keyst=key-abc' },
+      text() { throw new Error('must not read'); }
     }
   });
-  const result = await adapter(ctx);
-  assert.equal(result, undefined);
-  const template = JSON.parse(store.get('qqmusic_qx_ad_template'));
-  assert.equal(template.body.msg_ad_req_info.ad_channel_id, 1);
-  assert.equal(template.headers['x-custom'], 'keep-me');
-  assert.ok(!Object.keys(template.headers).some((k) => /^(cookie|host)$/i.test(k)));
+  assert.equal(await adapter(ctx), undefined);
+  assert.equal(store.size, 0);
 });
 
 test('non-matching request passes through without consuming the body', async () => {
@@ -93,12 +84,12 @@ test('schedule without ck notifies once, then dedupes identical notices', async 
   await adapter(ctx);
   await adapter(ctx);
   assert.equal(notices.length, 1);
-  assert.equal(notices[0].title, 'QQ音乐');
-  assert.equal(notices[0].subtitle, '尚未获取凭证');
+  assert.equal(notices[0].title, 'QQ音乐 · 2.0.0');
+  assert.equal(notices[0].subtitle, '没有本机登录状态');
 });
 
 test('schedule with ck runs tasks through ctx.http and clears the lock', async () => {
-  const today = new Date().toDateString();
+  const today = new Date(Date.now() + 28800000).toISOString().slice(0, 10);
   const { ctx, store, calls } = makeCtx({
     cron: '*/5 * * * *',
     store: {
@@ -107,8 +98,9 @@ test('schedule with ck runs tasks through ctx.http and clears the lock', async (
         authst: 'key-abc',
         refresh_key: 'refresh-xyz',
         last_daily: today,
+        last_refresh_day: today,
         lottery_daily: today,
-        attempted: {}
+        lottery_sign: today
       })
     }
   });
