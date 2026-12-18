@@ -1,34 +1,19 @@
 # Original QX rules: ZenmoFeiShi/Qx/docs/qx/qqmusic.snippet (TG@ZenMoFiShi)
 # Egern conversion: m20104600. Pinned source: ../upstream/qqmusic/SOURCE.json
-name: QQ音乐金币任务
-description: '自动金币签到、全部金币任务、自动获取并刷新 ck；进入 QQ 音乐金币签到页自动保存登录凭证。tmead.y.qq.com 已内置直连。来源：ZenmoFeiShi/Qx。'
+name: QQ音乐签到与金币领奖
+description: '自动金币签到、领取已可领的金币任务奖励、自动获取并刷新 ck；任务需在 QQ 音乐 App 内完成，进入金币签到页自动保存登录凭证。来源：ZenmoFeiShi/Qx。'
 author: 'TG@ZenMoFiShi（原作） / m20104600（Egern 适配）'
 homepage: 'https://github.com/m20104600/AD'
 icon: 'music.note'
 
-rules:
-  - domain:
-      match: tmead.y.qq.com
-      policy: DIRECT
-
 mitm:
   hostnames:
     - u6.y.qq.com
-    - tmead.y.qq.com
 
 scriptings:
   - http_request:
       name: QQ音乐·自动获取 ck
-      match: '^https:\/\/u6\.y\.qq\.com\/cgi-bin\/musics\.fcg\?.*_webcgikey=(?:GetSignInSummary|TaskActDataReport).*'
-      script_url: 'https://raw.githubusercontent.com/m20104600/AD/main/scripts/qqmusic.egern.js'
-      body_required: true
-      binary_body: false
-      max_size: 4194304
-      timeout: 15
-      update_interval: 3600
-  - http_request:
-      name: QQ音乐·广告模板获取
-      match: '^https:\/\/tmead\.y\.qq\.com\/maproxy\/getInfo'
+      match: '^https:\/\/u6\.y\.qq\.com\/cgi-bin\/musics\.fcg\?(?:[^&]*&)*_webcgikey=GetSignInSummary(?:_[A-Za-z0-9_]+)?(?:&|$)'
       script_url: 'https://raw.githubusercontent.com/m20104600/AD/main/scripts/qqmusic.egern.js'
       body_required: true
       binary_body: false
@@ -36,13 +21,13 @@ scriptings:
       timeout: 15
       update_interval: 3600
   - schedule:
-      name: QQ音乐全部任务
+      name: QQ音乐签到与金币领奖
       cron: '*/5 * * * *'
       script_url: 'https://raw.githubusercontent.com/m20104600/AD/main/scripts/qqmusic.egern.js'
-      timeout: 300
+      timeout: 120
       update_interval: 3600
   - generic:
-      name: QQ音乐·立即运行全部任务
+      name: QQ音乐·立即运行
       script_url: 'https://raw.githubusercontent.com/m20104600/AD/main/scripts/qqmusic.egern.js'
-      timeout: 300
+      timeout: 120
       update_interval: 3600
