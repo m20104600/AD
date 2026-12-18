@@ -1,5 +1,5 @@
 /*
- * QQ音乐金币任务 · Egern adapter
+ * QQ音乐签到与金币领奖 · Egern adapter
  * Original: ZenmoFeiShi/Qx, qqmusic.js (TG@ZenMoFiShi)
  * Source revision and checksums: ../upstream/qqmusic/SOURCE.json
  * Adapter/build/test maintenance: m20104600
@@ -35,8 +35,7 @@ export default async function (ctx) {
   if (isRequest) {
     const url = ctx.request.url;
     const captureRoute =
-      /^https:\/\/u6\.y\.qq\.com\/cgi-bin\/musics\.fcg\?.*_webcgikey=(?:GetSignInSummary|TaskActDataReport).*/.test(url) ||
-      /^https:\/\/tmead\.y\.qq\.com\/maproxy\/getInfo/.test(url);
+      /^https:\/\/u6\.y\.qq\.com\/cgi-bin\/musics\.fcg\?(?:[^&]*&)*_webcgikey=GetSignInSummary(?:_[A-Za-z0-9_]+)?(?:&|$)/.test(url);
     if (!captureRoute) return;
     let body = '';
     try {
@@ -67,7 +66,7 @@ export default async function (ctx) {
     try {
       const text = [title, subtitle, body].map((x) => String(x || '')).join('\n');
       // The schedule runs every 5 minutes; do not repeat the identical
-      // notice (e.g. "尚未获取凭证") on every run. Manual runs always notify.
+      // notice (e.g. "没有本机登录状态") on every run. Manual runs always notify.
       if (ctx.cron) {
         const key = 'qqmusic_egern_notify_dedupe';
         let last = null;
@@ -96,9 +95,6 @@ export default async function (ctx) {
         // client attach its own stored cookies on top of it.
         credentials: 'omit'
       };
-      // Upstream requires tmead.y.qq.com to go direct; the module also
-      // carries a DIRECT rule for the app's own traffic.
-      if (/^https:\/\/tmead\.y\.qq\.com\//.test(url)) opts.policy = 'DIRECT';
       const response = await fn.call(ctx.http, url, opts);
       const body = response && typeof response.text === 'function' ? await response.text() : '';
       return {
