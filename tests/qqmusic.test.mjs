@@ -84,7 +84,7 @@ test('schedule without ck notifies once, then dedupes identical notices', async 
   await adapter(ctx);
   await adapter(ctx);
   assert.equal(notices.length, 1);
-  assert.equal(notices[0].title, 'QQ音乐 · 2.0.0');
+  assert.match(notices[0].title, /^QQ音乐 · \d+\.\d+\.\d+$/);
   assert.equal(notices[0].subtitle, '没有本机登录状态');
 });
 

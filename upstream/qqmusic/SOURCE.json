@@ -1,15 +1,15 @@
 {
   "repository": "https://github.com/ZenmoFeiShi/Qx",
   "author": "TG@ZenMoFiShi",
-  "revision": "26868d433ca284f697e0733eed7fe7ec326a6eb9",
+  "revision": "e9449f2c8e145942a420b6b4e4e29b7fc9aa9d12",
   "files": {
     "qqmusic.snippet": {
-      "url": "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/26868d433ca284f697e0733eed7fe7ec326a6eb9/docs/qx/qqmusic.snippet",
-      "sha256": "bfc8c40748a460eec236cf7fba77103abd6f742fc99b875929a707f4fd5e07f4"
+      "url": "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/e9449f2c8e145942a420b6b4e4e29b7fc9aa9d12/docs/qx/qqmusic.snippet",
+      "sha256": "a3e68761eab23f1f1992f722c0fdbc789f3c94f0dda187ef13dfccd9690291aa"
     },
     "qqmusic.js": {
-      "url": "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/26868d433ca284f697e0733eed7fe7ec326a6eb9/qqmusic.js",
-      "sha256": "b6cac6596803f32ff2581680bc4829331d4329eb9165a0e9e7a47d0954661357"
+      "url": "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/e9449f2c8e145942a420b6b4e4e29b7fc9aa9d12/qqmusic.js",
+      "sha256": "d0d665db3938e5e55f9cab0f157a39a8e623f3bf26be8ee701ea73a1424f1057"
     }
   }
 }

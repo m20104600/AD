@@ -49,6 +49,10 @@ class QQMusicSyncSafetyTests(unittest.TestCase):
             sync.sync(self.root, self.fetch)
         self.assertNotIn(b'tmead', (self.root / 'upstream/qqmusic/qqmusic.snippet').read_bytes())
 
+    def test_version_cache_buster_is_not_a_rule_change(self):
+        bumped = self.snippet.replace(b'qqmusic.js', b'qqmusic.js?v=2.0.1')
+        sync.validate_candidate(self.snippet, bumped, self.script)
+
     def test_new_qx_global_is_blocked(self):
         self.script = b'$persistentStore.read("k"); $done({});\n'
         with self.assertRaisesRegex(ValueError, 'does not shim'):

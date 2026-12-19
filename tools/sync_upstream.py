@@ -67,7 +67,9 @@ def download(url):
 
 
 def functional_lines(data):
-    return [line.strip() for line in data.decode('utf-8-sig').splitlines()
+    # A ?v= cache-buster on the script URL is not a rule change.
+    return [re.sub(r'(\.js)\?v=[^\s]*', r'\1', line.strip())
+            for line in data.decode('utf-8-sig').splitlines()
             if line.strip() and not line.lstrip().startswith(('#', ';', '//'))]
 
 
