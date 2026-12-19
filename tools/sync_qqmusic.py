@@ -28,7 +28,8 @@ FILES = {
     'qqmusic.js': 'qqmusic.js',
 }
 OUTPUTS = ('upstream/qqmusic/qqmusic.snippet', 'upstream/qqmusic/qqmusic.js',
-           'upstream/qqmusic/SOURCE.json', 'scripts/qqmusic.egern.js')
+           'upstream/qqmusic/SOURCE.json', 'scripts/qqmusic.egern.js',
+           'modules/qqmusic.egern.yaml')
 # QX globals the Egern wrapper (tools/qqmusic-wrapper.js.txt) provides.
 SHIMMED_GLOBALS = {'$request', '$prefs', '$task', '$notify', '$done'}
 
@@ -80,6 +81,10 @@ def sync(root=ROOT, fetch=base.download, check=False, revision=None):
             }
         (stage / 'upstream/qqmusic/SOURCE.json').write_text(
             json.dumps(meta, ensure_ascii=False, indent=2) + '\n')
+        version = re.search(r"const VERSION = '([0-9]+(?:\.[0-9]+)*)'",
+                            candidate['qqmusic.js'].decode('utf-8', 'replace'))
+        base.stamp_module_name(stage, 'modules/qqmusic.egern.yaml', 'QQ音乐签到与金币领奖',
+                               'v' + version.group(1) if version else '')
         commands = [
             ['python3', 'tools/build.py'],
             ['node', '--check', 'scripts/qqmusic.egern.js'],

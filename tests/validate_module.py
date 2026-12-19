@@ -10,6 +10,8 @@ ROOT = Path(__file__).resolve().parents[1]
 module = yaml.safe_load((ROOT / 'modules/txvideo-ad.egern.yaml').read_text())
 source = (ROOT / 'upstream/TxvideoAD.snippet').read_text()
 assert all(module.get(k) for k in ('name', 'description', 'author', 'homepage'))
+tx_updated = re.search(r'(?m)^#!update\s*=\s*(\d{4}-\d{2}-\d{2})', source).group(1)
+assert module['name'] == '腾讯视频净化（上游 ' + tx_updated + '）'
 expected_domains = re.findall(r'^host,\s*([^,]+),\s*reject$', source, re.M)
 actual_domains = []
 for rule in module['rules']:
@@ -64,6 +66,9 @@ assert 'ZenmoFeiShi/Qx' in (ROOT / 'README.md').read_text()
 qq_module = yaml.safe_load((ROOT / 'modules/qqmusic.egern.yaml').read_text())
 qq_source = (ROOT / 'upstream/qqmusic/qqmusic.snippet').read_text()
 assert all(qq_module.get(k) for k in ('name', 'description', 'author', 'homepage'))
+qq_version = re.search(r"const VERSION = '([0-9]+(?:\.[0-9]+)*)'",
+                       (ROOT / 'upstream/qqmusic/qqmusic.js').read_text()).group(1)
+assert qq_module['name'] == 'QQ音乐签到与金币领奖 v' + qq_version
 assert 'rules' not in qq_module  # v2 dropped the tmead ad-template traffic
 qq_hosts = re.search(r'^hostname = (.+)$', qq_source, re.M).group(1).split(', ')
 assert qq_module['mitm']['hostnames'] == qq_hosts

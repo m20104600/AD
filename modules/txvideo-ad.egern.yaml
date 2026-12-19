@@ -1,6 +1,6 @@
 # Original QX rules: ZenmoFeiShi/Qx/TxvideoAD.snippet (TG@ZenMoFiShi)
 # Egern conversion: m20104600. Pinned source: ../upstream/SOURCE.json
-name: 腾讯视频净化
+name: 腾讯视频净化（上游 2026-11-03）
 description: '腾讯视频广告净化 Egern 适配版；保留上游 TRPC / Protobuf / JCE / gzip 处理逻辑。来源：ZenmoFeiShi/Qx。'
 author: 'TG@ZenMoFiShi（原作） / m20104600（Egern 适配）'
 homepage: 'https://github.com/m20104600/AD'

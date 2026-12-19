@@ -1,6 +1,6 @@
 # Original QX rules: ZenmoFeiShi/Qx/docs/qx/qqmusic.snippet (TG@ZenMoFiShi)
 # Egern conversion: m20104600. Pinned source: ../upstream/qqmusic/SOURCE.json
-name: QQ音乐签到与金币领奖
+name: QQ音乐签到与金币领奖 v2.0.1
 description: '自动金币签到、领取已可领的金币任务奖励、自动获取并刷新 ck；任务需在 QQ 音乐 App 内完成，进入金币签到页自动保存登录凭证。来源：ZenmoFeiShi/Qx。'
 author: 'TG@ZenMoFiShi（原作） / m20104600（Egern 适配）'
 homepage: 'https://github.com/m20104600/AD'
@@ -21,7 +21,7 @@ scriptings:
       timeout: 15
       update_interval: 3600
   - schedule:
-      name: QQ音乐签到与金币领奖
+      name: QQ音乐签到与金币领奖 v2.0.1
       cron: '*/5 * * * *'
       script_url: 'https://raw.githubusercontent.com/m20104600/AD/main/scripts/qqmusic.egern.js'
       timeout: 120

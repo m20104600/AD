@@ -23,6 +23,8 @@ class SyncSafetyTests(unittest.TestCase):
         for name, data in zip(sync.FILES, (self.snippet, self.script)):
             (self.root / 'upstream' / name).write_bytes(data)
         (self.root / 'upstream/SOURCE.json').write_text(json.dumps({'files': {}}))
+        (self.root / 'modules').mkdir()
+        (self.root / 'modules/txvideo-ad.egern.yaml').write_text('name: 腾讯视频净化\n')
         self.sha = 'a' * 40
         self.calls = []
 

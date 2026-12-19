@@ -19,7 +19,24 @@ ROOT = Path(__file__).resolve().parents[1]
 REPO = 'ZenmoFeiShi/Qx'
 FILES = ('TxvideoAD.snippet', 'Txvideoad.js')
 OUTPUTS = ('upstream/TxvideoAD.snippet', 'upstream/Txvideoad.js',
-           'upstream/SOURCE.json', 'scripts/txvideo-ad.egern.js')
+           'upstream/SOURCE.json', 'scripts/txvideo-ad.egern.js',
+           'modules/txvideo-ad.egern.yaml')
+
+
+def stamp_module_name(stage, module, base_name, suffix):
+    """Keep the upstream version/date visible in the Egern module name.
+
+    Egern modules have no version metadata field, so the name carries it.
+    """
+    path = stage / module
+    if not suffix or not path.exists():
+        return
+    text = path.read_text()
+    pattern = r'(?m)^name: ' + re.escape(base_name) + r'(?: [^\n]*)?$'
+    joiner = '' if suffix.startswith('（') else ' '
+    stamped, count = re.subn(pattern, 'name: ' + base_name + joiner + suffix, text, count=1)
+    if count:
+        path.write_text(stamped)
 
 
 def download(url):
@@ -120,6 +137,10 @@ def sync(root=ROOT, fetch=download, check=False, revision=None):
                 'sha256': hashlib.sha256(data).hexdigest(),
             }
         (stage / 'upstream/SOURCE.json').write_text(json.dumps(meta, ensure_ascii=False, indent=2) + '\n')
+        updated = re.search(r'(?m)^#!update\s*=\s*(\d{4}-\d{2}-\d{2})',
+                            candidate['TxvideoAD.snippet'].decode('utf-8', 'replace'))
+        stamp_module_name(stage, 'modules/txvideo-ad.egern.yaml', '腾讯视频净化',
+                          '（上游 ' + updated.group(1) + '）' if updated else '')
         commands = [
             ['python3', 'tools/build.py'],
             ['node', '--check', 'scripts/txvideo-ad.egern.js'],

@@ -25,6 +25,9 @@ class QQMusicSyncSafetyTests(unittest.TestCase):
         (self.root / 'upstream/qqmusic/qqmusic.snippet').write_bytes(self.snippet)
         (self.root / 'upstream/qqmusic/qqmusic.js').write_bytes(self.script)
         (self.root / 'upstream/qqmusic/SOURCE.json').write_text(json.dumps({'files': {}}))
+        (self.root / 'modules').mkdir()
+        (self.root / 'modules/qqmusic.egern.yaml').write_text(
+            'name: QQ音乐签到与金币领奖 v1.0.0\n')
         self.sha = 'b' * 40
         self.calls = []
 
@@ -64,7 +67,7 @@ class QQMusicSyncSafetyTests(unittest.TestCase):
         self.assertNotIn(b'$notify', (self.root / 'upstream/qqmusic/qqmusic.js').read_bytes())
 
     def test_success_copies_only_validated_artifacts(self):
-        self.script = b'$notify("t", "s", "b"); $done();\n'
+        self.script = b"const VERSION = '2.0.1'; $notify('t', 's', 'b'); $done();\n"
 
         def validated(command, cwd, **kwargs):
             target = cwd / 'scripts/qqmusic.egern.js'
@@ -80,6 +83,8 @@ class QQMusicSyncSafetyTests(unittest.TestCase):
         meta = json.loads((self.root / 'upstream/qqmusic/SOURCE.json').read_text())
         self.assertEqual(meta['revision'], self.sha)
         self.assertIn('/docs/qx/qqmusic.snippet', meta['files']['qqmusic.snippet']['url'])
+        self.assertIn('name: QQ音乐签到与金币领奖 v2.0.1',
+                      (self.root / 'modules/qqmusic.egern.yaml').read_text())
 
 
 if __name__ == '__main__':
