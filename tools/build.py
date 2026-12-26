@@ -12,6 +12,8 @@ BUILDS = (
      'scripts/txvideo-ad.egern.js'),
     ('upstream/qqmusic', 'qqmusic.js', 'tools/qqmusic-wrapper.js.txt',
      'scripts/qqmusic.egern.js'),
+    ('upstream/qqmusic', 'qqmusic.js', 'tools/qqmusic-shadowrocket-wrapper.js.txt',
+     'scripts/qqmusic.shadowrocket.js'),
 )
 
 for upstream_dir, script_name, wrapper_name, output_name in BUILDS:

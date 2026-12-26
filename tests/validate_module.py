@@ -109,8 +109,20 @@ qq_output = (ROOT / 'scripts/qqmusic.egern.js').read_text()
 qq_expected = (ROOT / 'tools/qqmusic-wrapper.js.txt').read_text().replace(
     '/*__UPSTREAM__*/', '// BEGIN UNCHANGED UPSTREAM\n' + qq_original + '\n// END UNCHANGED UPSTREAM')
 assert qq_output == qq_expected
+# Shadowrocket variant shares the same pinned upstream and version stamp.
+sr_module = (ROOT / 'modules/qqmusic.shadowrocket.module').read_text()
+assert ('#!name=QQ音乐签到与金币领奖 v' + qq_version) in sr_module
+assert 'hostname = %APPEND% u6.y.qq.com' in sr_module
+assert sr_module.count('scripts/qqmusic.shadowrocket.js') == 3
+assert 'type=http-request' in sr_module and 'type=cron' in sr_module
+sr_pattern = re.search(r'type=http-request, pattern=(\S+),', sr_module).group(1)
+assert sr_pattern == qq_source_routes[0][0]
+sr_expected = (ROOT / 'tools/qqmusic-shadowrocket-wrapper.js.txt').read_text().replace(
+    '/*__UPSTREAM__*/', '// BEGIN UNCHANGED UPSTREAM\n' + qq_original + '\n// END UNCHANGED UPSTREAM')
+assert (ROOT / 'scripts/qqmusic.shadowrocket.js').read_text() == sr_expected
 readme = (ROOT / 'README.md').read_text()
 assert 'modules/qqmusic.egern.yaml' in readme
+assert 'modules/qqmusic.shadowrocket.module' in readme
 assert '自动同步' in readme
 
 print('PASS: txvideo (2 reject rules, 4 MITM hosts, 5 routes) + qqmusic '

@@ -29,6 +29,12 @@ https://raw.githubusercontent.com/m20104600/AD/main/modules/qqmusic.egern.yaml
 3. 打开 **QQ 音乐 App**，进入金币签到页，自动保存登录凭证。
 4. 之后每 5 分钟自动运行一次（原 QX 定时任务节奏，脚本自带防重入锁和 50 秒时间预算）；也可以在 Egern 里手动运行「QQ音乐·立即运行」立即执行。
 
+Shadowrocket（小火箭）版模块链接（配置 → 模块 → 右上角 `+` → 粘贴链接，启用模块和 HTTPS 解密、安装并信任证书后，打开 QQ 音乐金币签到页抓 ck，之后每 5 分钟自动运行）：
+
+```
+https://raw.githubusercontent.com/m20104600/AD/main/modules/qqmusic.shadowrocket.module
+```
+
 说明：
 
 - 还没抓到 ck 时，定时任务的「没有本机登录状态」通知 3 小时内只发一次，不会每 5 分钟刷屏；手动运行不受此限制。

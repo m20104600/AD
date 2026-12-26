@@ -29,7 +29,8 @@ FILES = {
 }
 OUTPUTS = ('upstream/qqmusic/qqmusic.snippet', 'upstream/qqmusic/qqmusic.js',
            'upstream/qqmusic/SOURCE.json', 'scripts/qqmusic.egern.js',
-           'modules/qqmusic.egern.yaml')
+           'modules/qqmusic.egern.yaml', 'scripts/qqmusic.shadowrocket.js',
+           'modules/qqmusic.shadowrocket.module')
 # QX globals the Egern wrapper (tools/qqmusic-wrapper.js.txt) provides.
 SHIMMED_GLOBALS = {'$request', '$prefs', '$task', '$notify', '$done'}
 
@@ -83,11 +84,14 @@ def sync(root=ROOT, fetch=base.download, check=False, revision=None):
             json.dumps(meta, ensure_ascii=False, indent=2) + '\n')
         version = re.search(r"const VERSION = '([0-9]+(?:\.[0-9]+)*)'",
                             candidate['qqmusic.js'].decode('utf-8', 'replace'))
-        base.stamp_module_name(stage, 'modules/qqmusic.egern.yaml', 'QQ音乐签到与金币领奖',
-                               'v' + version.group(1) if version else '')
+        stamp = 'v' + version.group(1) if version else ''
+        base.stamp_module_name(stage, 'modules/qqmusic.egern.yaml', 'QQ音乐签到与金币领奖', stamp)
+        base.stamp_module_name(stage, 'modules/qqmusic.shadowrocket.module',
+                               'QQ音乐签到与金币领奖', stamp)
         commands = [
             ['python3', 'tools/build.py'],
             ['node', '--check', 'scripts/qqmusic.egern.js'],
+            ['node', '--check', 'scripts/qqmusic.shadowrocket.js'],
             ['node', '--test', *[str(p.relative_to(stage))
                                  for p in sorted((stage / 'tests').glob('*.test.mjs'))]],
             ['python3', 'tests/validate_module.py'],

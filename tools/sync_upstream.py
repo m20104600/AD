@@ -32,9 +32,10 @@ def stamp_module_name(stage, module, base_name, suffix):
     if not suffix or not path.exists():
         return
     text = path.read_text()
-    pattern = r'(?m)^name: ' + re.escape(base_name) + r'(?: [^\n]*)?$'
+    pattern = r'(?m)^(name: |#!name ?= ?)' + re.escape(base_name) + r'(?: [^\n]*)?$'
     joiner = '' if suffix.startswith('（') else ' '
-    stamped, count = re.subn(pattern, 'name: ' + base_name + joiner + suffix, text, count=1)
+    stamped, count = re.subn(
+        pattern, lambda m: m.group(1) + base_name + joiner + suffix, text, count=1)
     if count:
         path.write_text(stamped)
 

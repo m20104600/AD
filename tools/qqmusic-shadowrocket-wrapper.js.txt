@@ -1,0 +1,79 @@
+/*
+ * QQ音乐签到与金币领奖 · Shadowrocket adapter
+ * Original: ZenmoFeiShi/Qx, qqmusic.js (TG@ZenMoFiShi)
+ * Source revision and checksums: ../upstream/qqmusic/SOURCE.json
+ * Adapter/build/test maintenance: m20104600
+ * Upstream logic is embedded unchanged; the QX globals it uses
+ * ($request/$prefs/$task/$notify/$done) are local shims over the
+ * Shadowrocket (Surge-compatible) API. No remote code evaluation.
+ */
+(() => {
+  const __request = globalThis.$request;
+  const __done = globalThis.$done;
+  const __argument = String(globalThis.$argument || '');
+  const isManual = __argument.indexOf('manual') !== -1;
+
+  // Lexical QX compatibility boundary. These are local variables, not global APIs.
+  const $request = __request
+    ? {
+        url: __request.url,
+        method: __request.method || 'POST',
+        headers: __request.headers || {},
+        body: __request.body || ''
+      }
+    : undefined;
+  const $prefs = {
+    valueForKey: (key) => $persistentStore.read(key),
+    // QX argument order is (value, key); Shadowrocket write is (value, key) too.
+    setValueForKey: (value, key) => $persistentStore.write(String(value), key),
+    removeValueForKey: (key) => $persistentStore.write('', key)
+  };
+  const $notify = (title, subtitle, body) => {
+    try {
+      const text = [title, subtitle, body].map((x) => String(x || '')).join('\n');
+      // The cron runs every 5 minutes; do not repeat the identical
+      // notice (e.g. "没有本机登录状态") on every run. Manual runs always notify.
+      if (!__request && !isManual) {
+        const key = 'qqmusic_shadowrocket_notify_dedupe';
+        let last = null;
+        try { last = JSON.parse($persistentStore.read(key) || 'null'); } catch (error) { last = null; }
+        if (last && last.text === text && Date.now() - Number(last.at || 0) < 3 * 3600000) return;
+        $persistentStore.write(JSON.stringify({ text, at: Date.now() }), key);
+      }
+      $notification.post(String(title || 'QQ音乐'), String(subtitle || ''), String(body || ''));
+    } catch (error) {}
+  };
+  const $task = {
+    fetch: (options) =>
+      new Promise((resolve, reject) => {
+        const method = String((options && options.method) || 'GET').toLowerCase();
+        const fn = typeof $httpClient[method] === 'function' ? $httpClient[method] : $httpClient.post;
+        fn(
+          {
+            url: options.url,
+            headers: options.headers || {},
+            body: options.body,
+            timeout: 20,
+            // Only the explicit Cookie header from upstream; never let the
+            // client attach its own stored cookies on top of it.
+            'auto-cookie': false,
+            'auto-redirect': false
+          },
+          (error, response, data) => {
+            if (error) {
+              reject(new Error(String(error)));
+              return;
+            }
+            resolve({
+              statusCode: response ? response.status : 0,
+              headers: (response && response.headers) || {},
+              body: data || ''
+            });
+          }
+        );
+      })
+  };
+  const $done = (patch) => __done(patch || {});
+
+/*__UPSTREAM__*/
+})();

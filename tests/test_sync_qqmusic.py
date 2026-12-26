@@ -28,6 +28,8 @@ class QQMusicSyncSafetyTests(unittest.TestCase):
         (self.root / 'modules').mkdir()
         (self.root / 'modules/qqmusic.egern.yaml').write_text(
             'name: QQ音乐签到与金币领奖 v1.0.0\n')
+        (self.root / 'modules/qqmusic.shadowrocket.module').write_text(
+            '#!name=QQ音乐签到与金币领奖 v1.0.0\n')
         self.sha = 'b' * 40
         self.calls = []
 
@@ -70,14 +72,15 @@ class QQMusicSyncSafetyTests(unittest.TestCase):
         self.script = b"const VERSION = '2.0.1'; $notify('t', 's', 'b'); $done();\n"
 
         def validated(command, cwd, **kwargs):
-            target = cwd / 'scripts/qqmusic.egern.js'
-            target.parent.mkdir(exist_ok=True)
-            target.write_text('validated build')
+            for name in ('qqmusic.egern.js', 'qqmusic.shadowrocket.js'):
+                target = cwd / 'scripts' / name
+                target.parent.mkdir(exist_ok=True)
+                target.write_text('validated build')
 
         with patch.object(sync.subprocess, 'run', side_effect=validated) as run:
             (self.root / 'scripts').mkdir()
             self.assertTrue(sync.sync(self.root, self.fetch))
-            self.assertEqual(run.call_count, 4)
+            self.assertEqual(run.call_count, 5)
         self.assertEqual((self.root / 'upstream/qqmusic/qqmusic.js').read_bytes(), self.script)
         self.assertEqual((self.root / 'scripts/qqmusic.egern.js').read_text(), 'validated build')
         meta = json.loads((self.root / 'upstream/qqmusic/SOURCE.json').read_text())
@@ -85,6 +88,8 @@ class QQMusicSyncSafetyTests(unittest.TestCase):
         self.assertIn('/docs/qx/qqmusic.snippet', meta['files']['qqmusic.snippet']['url'])
         self.assertIn('name: QQ音乐签到与金币领奖 v2.0.1',
                       (self.root / 'modules/qqmusic.egern.yaml').read_text())
+        self.assertIn('#!name=QQ音乐签到与金币领奖 v2.0.1',
+                      (self.root / 'modules/qqmusic.shadowrocket.module').read_text())
 
 
 if __name__ == '__main__':
